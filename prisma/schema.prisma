@@ -11,26 +11,104 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  name      String
-  email     String   @unique
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id               String    @id @default(uuid())
+  email            String    @unique
+  username         String    @unique
+  password         String    // Hashed password
+  firstName        String    @map("first_name")
+  lastName         String    @map("last_name")
+  role             String    @default("USER") // ADMIN | USER (Phase 1: Only ADMIN can create invites)
+  inviteCodeId     String?   @map("invite_code_id") // Invite code used during registration
+  lastLoginAt      DateTime? @map("last_login_at") // For sorting by last login
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
 
   // Relations
-  profile   UserProfile?
+  profile              UserProfile?
+  usedInviteCode       InviteCode?          @relation("InviteCodeUsage", fields: [inviteCodeId], references: [id], onDelete: SetNull)
+  createdInvites       InviteCode[]         @relation("InviteCodeCreator")
+  emailVerifications   EmailVerification[]
+  businessInterests    UserBusinessInterest[]
 
   @@map("users")
 }
 
 model UserProfile {
-  id     String  @id @default(uuid())
-  bio    String?
-  avatar String?
-  userId String  @unique @map("user_id")
-  
+  id       String  @id @default(uuid())
+  bio      String?
+  avatar   String?
+  address  String?
+  userId   String  @unique @map("user_id")
+
   // Relations
-  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_profiles")
+}
+
+model EmailVerification {
+  id         String    @id @default(uuid())
+  email      String
+  code       String    // OTP code (6 digits)
+  userId     String?   @map("user_id") // Null khi chưa register
+  expiresAt  DateTime  @map("expires_at")
+  verified   Boolean   @default(false)
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  // Relations
+  user       User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([email])
+  @@index([code])
+  @@map("email_verifications")
+}
+
+model BusinessInterest {
+  id        String   @id @default(uuid())
+  name      String   @unique // AI, Legal, Finance, etc.
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  userInterests UserBusinessInterest[]
+
+  @@map("business_interests")
+}
+
+model UserBusinessInterest {
+  id                 String   @id @default(uuid())
+  userId             String   @map("user_id")
+  businessInterestId String   @map("business_interest_id")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessInterest BusinessInterest @relation(fields: [businessInterestId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, businessInterestId])
+  @@index([userId])
+  @@index([businessInterestId])
+  @@map("user_business_interests")
+}
+
+model InviteCode {
+  id           String    @id @default(uuid())
+  code         String    @unique // Mã invite (e.g., "5THFLOOR-ABC123")
+  status       String    @default("ACTIVE") // ACTIVE | USED | EXPIRED | REVOKED
+  maxUses      Int       @default(1) @map("max_uses") // Phase 1: always 1, Phase 2: có thể > 1
+  currentUses  Int       @default(0) @map("current_uses") // Số lần đã sử dụng
+  expiresAt    DateTime? @map("expires_at") // Null = không hết hạn
+  createdById  String    @map("created_by_id") // Admin hoặc User (Phase 2) tạo mã
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  createdBy    User      @relation("InviteCodeCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  usedByUsers  User[]    @relation("InviteCodeUsage")
+
+  @@index([code])
+  @@index([status])
+  @@index([createdById])
+  @@map("invite_codes")
 }

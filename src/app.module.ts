@@ -5,7 +5,7 @@ import { UserManagementModule } from '@/application/user-management/user-managem
 import { HttpModule } from '@/infra/http/http.module';
 import { PersistenceModule } from '@/infra/persistence/persistence.module';
 import { QueueModule } from '@/infra/queue/queue.module';
-import { CronjobModule } from '@/infra/cronjob/cronjob.module';
+// import { CronjobModule } from '@/infra/cronjob/cronjob.module'; // Temporarily disabled: crypto.randomUUID() issue in Node v18
 
 @Module({
   imports: [
@@ -17,7 +17,7 @@ import { CronjobModule } from '@/infra/cronjob/cronjob.module';
     UserManagementModule,
     HttpModule,
     QueueModule,
-    CronjobModule,
+    // CronjobModule, // Temporarily disabled: crypto.randomUUID() issue in Node v18
   ],
 })
 export class AppModule {}

@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
-import { CreateUserUseCase, GetAllUsersUseCase, GetUserByIdUseCase } from './use-cases';
+import { GetAllUsersUseCase, GetUserByIdUseCase } from './use-cases';
+import { PersistenceModule } from '@/infra/persistence/persistence.module';
 
 @Module({
+    imports: [PersistenceModule],
     providers: [
-        CreateUserUseCase,
         GetAllUsersUseCase,
         GetUserByIdUseCase,
     ],
     exports: [
-        CreateUserUseCase,
         GetAllUsersUseCase,
         GetUserByIdUseCase,
     ],

@@ -1,33 +1,17 @@
-import { Controller, Get, Post, Body, Param, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Param, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { StandardResponse, StandardRequestParam, StandardRequest } from '@/core/modules/standard-response';
-import { CreateUserUseCase, GetAllUsersUseCase, GetUserByIdUseCase } from '@/application/user-management/use-cases';
-import { CreateUserDto, UserResponseDto } from '../dtos/user.dto';
+import { GetAllUsersUseCase, GetUserByIdUseCase } from '@/application/user-management/use-cases';
+import { UserResponseDto } from '../dtos/user.dto';
 import { createStandardResponseClass } from '@/core/modules/standard-response/dto/standard-response.dto';
 
 @ApiTags('Users')
 @Controller('users')
 export class UserController {
     constructor(
-        private readonly createUserUseCase: CreateUserUseCase,
         private readonly getAllUsersUseCase: GetAllUsersUseCase,
         private readonly getUserByIdUseCase: GetUserByIdUseCase,
     ) {}
-
-    @Post()
-    @ApiOperation({ summary: 'Create a new user' })
-    @ApiResponse({
-        status: HttpStatus.CREATED,
-        description: 'User created successfully',
-        type: createStandardResponseClass(UserResponseDto),
-    })
-    @StandardResponse({
-        message: 'User created successfully',
-        type: UserResponseDto,
-    })
-    async createUser(@Body() createUserDto: CreateUserDto) {
-        return await this.createUserUseCase.execute(createUserDto);
-    }
 
     @Get('/')
     @StandardResponse({

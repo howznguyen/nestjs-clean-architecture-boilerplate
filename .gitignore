@@ -156,3 +156,7 @@ generated/
 
 # Lock files (uncomment if using pnpm)
 # pnpm-lock.yaml
+#
+
+.agents
+.claude
