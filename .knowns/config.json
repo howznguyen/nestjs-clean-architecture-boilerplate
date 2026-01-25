@@ -1,0 +1,36 @@
+{
+  "name": "nestjs-clean-architecture-boilerplate",
+  "id": "nestjs-clean-architecture-boilerplate",
+  "createdAt": "2026-01-25T13:33:12.675Z",
+  "settings": {
+    "defaultPriority": "medium",
+    "statuses": [
+      "todo",
+      "in-progress",
+      "in-review",
+      "done",
+      "blocked",
+      "on-hold",
+      "urgent"
+    ],
+    "statusColors": {
+      "todo": "gray",
+      "in-progress": "blue",
+      "in-review": "purple",
+      "done": "green",
+      "blocked": "red",
+      "on-hold": "yellow",
+      "urgent": "orange"
+    },
+    "visibleColumns": [
+      "todo",
+      "in-progress",
+      "blocked",
+      "done",
+      "in-review"
+    ],
+    "defaultLabels": [],
+    "timeFormat": "24h",
+    "gitTrackingMode": "git-tracked"
+  }
+}
